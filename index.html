@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelompok 2</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app-wrap">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="label">Kelompok 2</div>
+    <h1>Aplikasi Prediksi Metode Numerik</h1>
+    <p>Masukkan data, pilih model regresi, lalu cari nilai x atau y menggunakan metode Bisection.</p>
+  </header>
+
+  <!-- Step 1: Input Data -->
+  <div class="card">
+    <div class="card-header">
+      <div class="step-badge">1</div>
+      <h3>Input Data</h3>
+      <div class="data-count-badge" id="dataCount">0 data</div>
+    </div>
+
+    <!-- Column labels auto (dari sample dataset) -->
+    <div class="col-labels-auto" id="colLabelsAuto" style="display:none">
+      <div class="col-auto-badge">
+        <span class="col-auto-icon">X</span>
+        <span class="col-auto-text" id="autoLabelX">x</span>
+      </div>
+      <div class="col-auto-badge">
+        <span class="col-auto-icon col-auto-icon-y">Y</span>
+        <span class="col-auto-text" id="autoLabelY">y</span>
+      </div>
+    </div>
+
+    <!-- Table input -->
+    <div class="data-table-wrap">
+      <table class="data-table" id="dataTable">
+        <thead>
+          <tr>
+            <th class="th-no">#</th>
+            <th class="th-x" id="thX">x</th>
+            <th class="th-y" id="thY">y</th>
+            <th class="th-del"></th>
+          </tr>
+        </thead>
+        <tbody id="dataBody">
+          <!-- rows injected by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="data-table-actions">
+      <button class="btn-add-row" onclick="addRow()">＋ Tambah Baris</button>
+      <button class="btn-clear-rows" onclick="clearRows()">✕ Hapus Semua</button>
+      <span class="min-hint" id="minHint"></span>
+    </div>
+    <p class="hint">Minimal 15 baris data diperlukan untuk proses regresi.</p>
+
+    <!-- Sample Dataset Buttons -->
+    <div class="sample-section">
+      <div class="sample-label">⚡ Sample Dataset — klik untuk mengisi otomatis</div>
+      <div class="sample-grid">
+        <button class="sample-btn" onclick="loadSample('data1')">
+          <span class="sample-icon">🌱</span>
+          <span class="sample-name">Data 1</span>
+          <span class="sample-desc">Tinggi Tanaman · 20 data</span>
+        </button>
+        <button class="sample-btn" onclick="loadSample('data2')">
+          <span class="sample-icon">🚗</span>
+          <span class="sample-name">Data 2</span>
+          <span class="sample-desc">Jumlah Kendaraan · 20 data</span>
+        </button>
+        <button class="sample-btn" onclick="loadSample('data3')">
+          <span class="sample-icon">☕</span>
+          <span class="sample-name">Data 3</span>
+          <span class="sample-desc">Pendinginan Kopi · 20 data</span>
+        </button>
+        <button class="sample-btn" onclick="loadSample('data4')">
+          <span class="sample-icon">📢</span>
+          <span class="sample-name">Data 4</span>
+          <span class="sample-desc">Penyebaran Informasi · 20 data</span>
+        </button>
+        <button class="sample-btn" onclick="loadSample('data5')">
+          <span class="sample-icon">🔧</span>
+          <span class="sample-name">Data 5</span>
+          <span class="sample-desc">Biaya Perawatan · 20 data</span>
+        </button>
+        <button class="sample-btn" onclick="loadSample('data6')">
+          <span class="sample-icon">📱</span>
+          <span class="sample-name">Data 6</span>
+          <span class="sample-desc">Pengguna Aplikasi · 20 data</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Pilih Model -->
+  <div class="card">
+    <div class="card-header">
+      <div class="step-badge">2</div>
+      <h3>Pilih Model Regresi</h3>
+    </div>
+    <div class="model-grid">
+      <div class="model-option">
+        <input type="radio" name="model" id="m-linear" value="linear" checked>
+        <label for="m-linear">
+          <span class="model-name">Linear</span>
+          <span class="model-eq">y = ax + b</span>
+        </label>
+      </div>
+      <div class="model-option">
+        <input type="radio" name="model" id="m-poly" value="poly">
+        <label for="m-poly">
+          <span class="model-name">Polinomial 2</span>
+          <span class="model-eq">y = ax² + bx + c</span>
+        </label>
+      </div>
+      <div class="model-option">
+        <input type="radio" name="model" id="m-expGrow" value="expGrow">
+        <label for="m-expGrow">
+          <span class="model-name">Exp. Tumbuh</span>
+          <span class="model-eq">y = A·e^(kx)</span>
+        </label>
+      </div>
+      <div class="model-option">
+        <input type="radio" name="model" id="m-expDecay" value="expDecay">
+        <label for="m-expDecay">
+          <span class="model-name">Exp. Luruh</span>
+          <span class="model-eq">y = A·e^(-kx)</span>
+        </label>
+      </div>
+      <div class="model-option">
+        <input type="radio" name="model" id="m-poly3" value="poly3">
+        <label for="m-poly3">
+          <span class="model-name">Polinomial 3</span>
+          <span class="model-eq">y = ax³+bx²+cx+d</span>
+        </label>
+      </div>
+      <div class="model-option">
+        <input type="radio" name="model" id="m-poly4" value="poly4">
+        <label for="m-poly4">
+          <span class="model-name">Polinomial 4</span>
+          <span class="model-eq">y = ax⁴+bx³+cx²+dx+e</span>
+        </label>
+      </div>
+      <div class="model-option">
+        <input type="radio" name="model" id="m-poly5" value="poly5">
+        <label for="m-poly5">
+          <span class="model-name">Polinomial 5</span>
+          <span class="model-eq">y = ax⁵+bx⁴+…+f</span>
+        </label>
+      </div>
+      <div class="model-option">
+        <input type="radio" name="model" id="m-auto" value="auto">
+        <label for="m-auto">
+          <span class="model-name">🤖 Auto (R²)</span>
+          <span class="model-eq">Pilih model terbaik</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="proses()">▶ Proses &amp; Plot</button>
+    </div>
+
+    <div class="formula-box" id="rumus"></div>
+  </div>
+
+  <!-- Step 3: Grafik -->
+  <div class="card">
+    <div class="card-header">
+      <div class="step-badge">3</div>
+      <h3>Grafik Model vs Data</h3>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Step 4: Bisection -->
+  <div class="card">
+    <div class="card-header">
+      <div class="step-badge">4</div>
+      <h3>Metode Bisection</h3>
+    </div>
+
+    <!-- Mode toggle: cari x atau cari y -->
+    <div class="mode-toggle-wrap">
+      <span class="mode-toggle-label">Mode pencarian:</span>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="modeBtnX" onclick="setMode('findX')">
+          🎯 Cari <strong>x</strong> dari target y
+        </button>
+        <button class="mode-btn" id="modeBtnY" onclick="setMode('findY')">
+          📐 Cari <strong>y</strong> dari target x
+        </button>
+      </div>
+    </div>
+
+    <div class="bisec-row">
+      <!-- Label target berubah sesuai mode -->
+      <div class="input-group">
+        <label id="targetLabel">Target y</label>
+        <input class="num-input" id="target" type="number" placeholder="misal: 20" step="any">
+      </div>
+      <div class="input-group">
+        <label>Toleransi</label>
+        <input class="num-input" id="toleransi" type="number" value="0.00001" step="any" style="width:120px">
+      </div>
+      <!-- Info batas otomatis -->
+      <div class="auto-range-info" id="autoRangeInfo">
+        <span class="auto-range-icon">⚙</span>
+        <span id="autoRangeText">Batas ditentukan otomatis dari data</span>
+      </div>
+    </div>
+
+    <button class="btn btn-secondary" onclick="bisection()">⟳ Hitung Bisection</button>
+
+    <div class="result-box" id="hasilBisec">
+      <div class="result-label">Hasil</div>
+      <div class="result-value" id="nilaiX"></div>
+      <div class="result-verify" id="verifyText"></div>
+    </div>
+
+    <span class="iter-toggle" id="iterToggle" onclick="toggleIter()" style="display:none">
+      Lihat iterasi →
+    </span>
+    <div class="iter-table-wrap" id="iterTable"></div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
